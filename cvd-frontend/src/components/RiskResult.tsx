@@ -19,7 +19,7 @@ export function RiskResult({ result, saveState }: { result: RiskOutput; saveStat
   const headline = inHundred(result.model_risk);
   const filledIn = Object.entries(result.filled_in).filter(([name]) => INPUT_LABEL[name]?.unit);
   const educationBlank = "education" in result.filled_in;
-  const backendUp = useBackendStatus() === "up";
+  const backend = useBackendStatus();
 
   return (
     <section aria-labelledby="result-title" className="rounded border border-line p-5">
@@ -83,7 +83,7 @@ export function RiskResult({ result, saveState }: { result: RiskOutput; saveStat
           How the model was tested, and its limits
         </Link>
       </p>
-      {backendUp && (
+      {backend.assistant && (
         <p className="mt-2 text-sm">
           <Link to="/assistant" className="link">
             Ask a general question about these terms
@@ -109,7 +109,7 @@ export function RiskResult({ result, saveState }: { result: RiskOutput; saveStat
         {saveState === "signed-out" && (
           <>
             This result is not saved.
-            {backendUp && (
+            {backend.accounts && (
               <>
                 {" "}
                 <Link to="/login" className="link">

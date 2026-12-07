@@ -84,7 +84,7 @@ export function AssistantPage() {
         </Link>{" "}
         means.
       </p>
-      {backend === "down" && (
+      {!backend.checking && !backend.assistant && (
         <p role="alert" className="mt-4 rounded border border-line p-4 text-warn">
           The assistant is offline right now. The calculator still works.
         </p>
@@ -130,7 +130,7 @@ export function AssistantPage() {
             maxLength={500}
             className="field-input"
           />
-          <button type="submit" className="btn" disabled={busy || !question.trim() || backend === "down"}>
+          <button type="submit" className="btn" disabled={busy || !question.trim() || (!backend.checking && !backend.assistant)}>
             {busy ? "Waiting…" : "Ask"}
           </button>
         </div>

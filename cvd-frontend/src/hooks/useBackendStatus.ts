@@ -1,26 +1,41 @@
 import { useEffect, useState } from "react";
 
-export type BackendStatus = "checking" | "up" | "down";
+// What the backend can do right now.
+// accounts: sign-in and saved history (needs its database).
+// assistant: the question page (needs its OpenAI key).
+export interface BackendStatus {
+  checking: boolean;
+  accounts: boolean;
+  assistant: boolean;
+}
 
 const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
+const OFFLINE = { accounts: false, assistant: false };
 
 // One health check per page load, shared by every component that asks.
-// The backend runs accounts, saved history and the assistant. The calculator
-// does not need it. When it is offline, the links to those pages are hidden
-// so nobody is sent to a page that cannot work.
-let check: Promise<boolean> | null = null;
-const backendIsUp = () => {
+// The calculator does not need the backend. Links to the pages that do are
+// only shown for the parts that work, so nobody is sent to a page that cannot.
+let check: Promise<{ accounts: boolean; assistant: boolean }> | null = null;
+const askBackend = () => {
   check ??= fetch(`${API_URL}/api/health`)
-    .then((response) => response.ok)
-    .catch(() => false);
+    .then(async (response) => {
+      if (!response.ok) return OFFLINE;
+      const body = await response.json().catch(() => ({}));
+      // An older backend does not report its parts. If it answers, assume both work.
+      return {
+        accounts: body.features?.accounts ?? true,
+        assistant: body.features?.assistant ?? true,
+      };
+    })
+    .catch(() => OFFLINE);
   return check;
 };
 
 export function useBackendStatus(): BackendStatus {
-  const [status, setStatus] = useState<BackendStatus>("checking");
+  const [status, setStatus] = useState<BackendStatus>({ checking: true, ...OFFLINE });
   useEffect(() => {
     let active = true;
-    backendIsUp().then((up) => active && setStatus(up ? "up" : "down"));
+    askBackend().then((parts) => active && setStatus({ checking: false, ...parts }));
     return () => {
       active = false;
     };
