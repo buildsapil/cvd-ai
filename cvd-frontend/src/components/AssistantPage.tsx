@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { getToken } from "@/services/api";
+import { useBackendStatus } from "../hooks/useBackendStatus";
 
 interface Message {
   from: "you" | "assistant";
@@ -10,12 +12,13 @@ interface Message {
 const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 // A question box for general heart-health questions, answered by a language model.
-// Signed-in users only. The server adds the user's latest saved risk from the calculator.
+// No account needed. For a signed-in user the server adds their latest saved risk from the calculator.
 export function AssistantPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const backend = useBackendStatus();
 
   const handleAsk = async (event: FormEvent) => {
     event.preventDefault();
@@ -34,13 +37,22 @@ export function AssistantPage() {
         return [...current.slice(0, -1), { ...last, text: last.text + piece }];
       });
 
+    const token = getToken();
     try {
       const response = await fetch(`${API_URL}/api/ai/chat`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ message: text }),
       });
-      if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+      if (response.status === 429) {
+        throw new Error("You have asked many questions in a short time. Please try again in a few minutes.");
+      }
+      if (!response.ok || !response.body) {
+        throw new Error("The assistant is not available right now. Your question was not answered.");
+      }
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -49,10 +61,14 @@ export function AssistantPage() {
         if (done) break;
         appendToAnswer(decoder.decode(value, { stream: true }));
       }
-    } catch {
+    } catch (problem) {
       // Drop the empty answer and say what happened.
       setMessages((current) => (current[current.length - 1]?.text === "" ? current.slice(0, -1) : current));
-      setError("The assistant is not available right now. Your question was not answered.");
+      setError(
+        problem instanceof Error && !(problem instanceof TypeError)
+          ? problem.message
+          : "The assistant is not available right now. Your question was not answered."
+      );
     } finally {
       setBusy(false);
     }
@@ -60,13 +76,28 @@ export function AssistantPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="text-2xl font-semibold sm:text-3xl">Assistant</h1>
+      <h1 className="text-2xl font-semibold sm:text-3xl">Ask a question</h1>
+      <p className="mt-2 text-lg text-sub">
+        General questions about heart health, for example what a measurement in the{" "}
+        <Link to="/" className="link">
+          calculator
+        </Link>{" "}
+        means.
+      </p>
+      {backend === "down" && (
+        <p role="alert" className="mt-4 rounded border border-line p-4 text-warn">
+          The assistant is offline right now. The calculator still works.
+        </p>
+      )}
       <div className="mt-3 rounded border border-line bg-wash p-4 text-sm">
         <p className="font-semibold">General education from a language model. Not medical advice.</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Answers are written by a language model (OpenAI gpt-4o-mini), not by a doctor. They can be wrong.</li>
           <li>It explains general facts about heart health. It does not diagnose and does not recommend treatment.</li>
-          <li>It is told your latest saved result from the calculator, if you have one. It sees nothing else about you.</li>
+          <li>
+            If you are signed in, it is told your latest saved result from the calculator. It sees nothing else about
+            you. If you are not signed in, it knows nothing about you.
+          </li>
           <li>For anything about your own health, talk to a doctor. In an emergency, call your local emergency number.</li>
         </ul>
       </div>
@@ -99,7 +130,7 @@ export function AssistantPage() {
             maxLength={500}
             className="field-input"
           />
-          <button type="submit" className="btn" disabled={busy || !question.trim()}>
+          <button type="submit" className="btn" disabled={busy || !question.trim() || backend === "down"}>
             {busy ? "Waiting…" : "Ask"}
           </button>
         </div>

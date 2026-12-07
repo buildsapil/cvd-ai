@@ -8,6 +8,7 @@ import { EDUCATION_OPTIONS, NUMBER_FIELDS, checkNumber, isOutsideData } from "@/
 import type { NumberFieldName } from "@/lib/fields";
 import { MODEL_USED } from "@/lib/report";
 import { RiskResult } from "./RiskResult";
+import { useBackendStatus } from "../hooks/useBackendStatus";
 
 type YesNo = "" | "yes" | "no";
 type YesNoName = "currentSmoker" | "BPMeds" | "diabetes" | "prevalentStroke" | "prevalentHyp";
@@ -81,6 +82,7 @@ function toRiskInput(values: FormValues): RiskInput {
 
 export function CalculatorPage() {
   const { user } = useAuth();
+  const backendUp = useBackendStatus() === "up";
   const [values, setValues] = useState<FormValues>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showErrors, setShowErrors] = useState(false);
@@ -245,8 +247,20 @@ export function CalculatorPage() {
       <h1 className="text-2xl font-semibold sm:text-3xl">10-year heart disease risk calculator</h1>
       <p className="mt-2 max-w-2xl text-lg text-sub">
         Estimates 10-year coronary heart disease risk from 15 routine measurements. A student research project,
-        not medical advice. <Link to="/methods" className="link">How it was tested</Link>
+        not medical advice.
       </p>
+      <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+        <li>
+          <Link to="/methods" className="link">How it was tested</Link>
+          <span className="text-sub"> · the results, the mistakes we fixed, the limits</span>
+        </li>
+        {backendUp && (
+          <li>
+            <Link to="/assistant" className="link">Ask a question</Link>
+            <span className="text-sub"> · general heart-health questions, answered by a language model</span>
+          </li>
+        )}
+      </ul>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-12">
         <form onSubmit={handleSubmit} noValidate className="lg:col-span-7">

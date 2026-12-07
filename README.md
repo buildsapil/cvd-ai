@@ -1,61 +1,87 @@
-# CVD-AI: Cardiovascular Disease Risk Prediction System
+# CVD-AI
 
-CVD-AI estimates 10-year coronary heart disease risk from 15 routine measurements, using the public Framingham teaching file. It combines a Python ML pipeline, a FastAPI model service, an Express backend, and a React frontend. It is a student research project, not medical advice.
+**A 10-year heart disease risk calculator, and an honest account of how well it works.**
 
-Live app: https://cvd-ai.vercel.app
+Live: **https://cvd-ai.vercel.app** · Technical report: [REPORT.md](cvd-ai-python/reports/2026-12-reevaluation/REPORT.md)
 
-## Key Results
+CVD-AI estimates the chance that a person gets coronary heart disease within 10 years, from 15 routine measurements. It started as a final-year team project. In December 2026 the models were tested again from scratch, the first results turned out to be wrong, and the app was rebuilt around what the new tests showed.
 
-Re-evaluated in December 2026. All 4,240 people, 5-fold cross-validation repeated 5 times (25 test folds), mean ± standard deviation. Full report: [`cvd-ai-python/reports/2026-12-reevaluation/REPORT.md`](cvd-ai-python/reports/2026-12-reevaluation/REPORT.md).
+It is a student research project. It is not a medical device and does not give medical advice.
 
-| Model | ROC-AUC | PR-AUC | Brier score | Average predicted risk (true rate 0.152) |
-| --- | ---: | ---: | ---: | ---: |
-| **Logistic Regression, no balancing** | **0.725 ± 0.020** | 0.347 ± 0.029 | 0.117 | 0.153 |
-| Framingham Risk Score (published formula, not trained here) | 0.717 ± 0.020 | 0.330 ± 0.029 | 0.119 | 0.124 |
-| Random Forest, no balancing | 0.704 ± 0.018 | 0.321 ± 0.029 | 0.119 | 0.157 |
-| SVM, class weights | 0.694 ± 0.022 | 0.273 ± 0.023 | 0.121 | 0.153 |
-| SVM, SMOTE | 0.660 ± 0.020 | 0.244 ± 0.020 | 0.203 | 0.379 |
-| KNN, no balancing | 0.656 ± 0.022 | 0.269 ± 0.031 | 0.127 | 0.140 |
-| Decision Tree, no balancing | 0.642 ± 0.026 | 0.242 ± 0.025 | 0.143 | 0.152 |
+<img src="docs/screenshots/calculator-result.jpg" alt="The calculator with a result: about 29 in 100, shown as a grid of 100 figures, next to the Framingham Risk Score and the dataset average" width="760">
 
-- The best model is plain logistic regression. It is 0.008 ahead of the Framingham Risk Score, a formula from 2008 that needs no training.
-- SMOTE and class weights did not improve ranking. They made the predicted risks about three times too high.
-- All 16 model and balancing combinations are in [`results.md`](cvd-ai-python/reports/2026-12-reevaluation/results.md).
+## What the site does
 
-### Earlier reported results (not valid)
+| Page | What you get |
+|---|---|
+| [Calculator](https://cvd-ai.vercel.app) | Enter your values. Get one risk, written as "about N in 100 people". Next to it: the Framingham Risk Score for the same values, and the average in the data (15.2%). No account needed. |
+| [How it was tested](https://cvd-ai.vercel.app/methods) | The data, the full results table, both plots, what we got wrong first, and the limits. |
+| Ask a question | General heart-health questions answered by a language model. Clearly labelled, no diagnosis, no treatment advice. Shown only while the backend is online. |
+| History | Saved results for signed-in users. Shown only while the backend is online. |
 
-This README used to report SVM as the best model with ROC-AUC 0.7919 on one 80/20 split. That number was wrong. The saved SVM had been trained on a different random split, so 576 of the 728 test rows were rows it had trained on. The old pipeline also removed 601 people as outliers before testing, including a quarter of all cases. The report explains each problem and the fix.
+## The short version of the results
 
-## Project Components
+All 4,240 people, 5-fold cross-validation repeated 5 times (25 test folds), mean ± standard deviation.
 
-- **ML Core (`cvd-ai-python/`)**: evaluation, training scripts, saved models, and the FastAPI model server. The server has one endpoint, `POST /risk`. It takes the raw measurements and returns the logistic regression risk and the Framingham Risk Score.
-- **Backend (`cvd-backend/`)**: Express + TypeScript API for accounts, saved results, and the assistant (general heart-health questions answered by a language model). The calculator does not need it.
-- **Frontend (`cvd-frontend/`)**: React + Vite. The home page is the calculator. "How it was tested" shows the results of the re-evaluation.
-- **Docs (`docs/`)**: architecture diagrams and supporting project materials.
+| Model | ROC-AUC | Brier score | Average predicted risk (true rate 0.152) |
+| --- | ---: | ---: | ---: |
+| **Logistic regression, no balancing (the model in the app)** | **0.725 ± 0.020** | 0.117 | 0.153 |
+| Framingham Risk Score (published formula, not trained here) | 0.717 ± 0.020 | 0.119 | 0.124 |
+| Random forest, no balancing | 0.704 ± 0.018 | 0.119 | 0.157 |
+| SVM, class weights | 0.694 ± 0.022 | 0.121 | 0.153 |
+| SVM, SMOTE (the old "best" model) | 0.660 ± 0.020 | 0.203 | 0.379 |
+| KNN, no balancing | 0.656 ± 0.022 | 0.127 | 0.140 |
+| Decision tree, no balancing | 0.642 ± 0.026 | 0.143 | 0.152 |
 
-## Repository Structure
+ROC-AUC measures how well a model ranks people by risk. 0.5 is a coin flip, 1.0 is perfect.
+
+- **The simplest model is the best one.** Plain logistic regression beats every more complex model.
+- **The gain over clinical practice is small.** It is 0.008 ahead of the Framingham Risk Score, a formula from 2008 that needs no training.
+- **Its risks are true on average.** Average predicted risk 15.3%, true rate 15.2%.
+- **The model is modest.** When set to correctly clear 90% of healthy people, it catches about 30% of future cases.
+
+All 16 model and balancing combinations are in [results.md](cvd-ai-python/reports/2026-12-reevaluation/results.md).
+
+## What we got wrong first
+
+This README used to say the best model was an SVM with ROC-AUC 0.79. That number was not real.
+
+- The saved SVM was tested on rows it had been trained on: 576 of the 728 test rows.
+- 601 people were removed as "outliers" before testing. They included a quarter of all cases.
+- The models were trained on SMOTE-balanced data, so the risks shown were about three times too high.
+- The old app also sent the inputs to the models on the wrong scale. A healthy 40-year-old woman who does not smoke was shown about 70%. The current model gives her about 3%.
+
+Tested honestly, that SVM scores 0.66. The [report](cvd-ai-python/reports/2026-12-reevaluation/REPORT.md) explains each problem and how it was found. The old numbers and plots are kept in the repository so the story can be checked.
+
+<img src="docs/screenshots/how-it-was-tested.jpg" alt="The How it was tested page" width="420"> <img src="docs/screenshots/calculator-result-phone.jpg" alt="The calculator on a phone" width="210">
+
+## How it is built
 
 ```text
-cvd-ai/
-├── README.md
-├── LICENSE
-├── requirements.txt
-├── docs/
-│   └── diagrams/
-├── cvd-ai-python/
-│   ├── src/
-│   ├── Model_Training/
-│   ├── processing/
-│   ├── Trained_Models/
-│   ├── VisualizedImages/
-│   └── server/
-├── cvd-backend/
-└── cvd-frontend/
+Browser (React + Vite, on Vercel)
+   |
+   |-- POST /risk --------> Model server (FastAPI, on Render)
+   |                          one saved pipeline: fill missing values -> scale -> logistic regression
+   |                          plus the Framingham Risk Score formula
+   |
+   '-- /api/... ----------> Backend (Express + MongoDB)
+                              accounts, saved history, assistant (OpenAI gpt-4o-mini)
 ```
 
-## Quick Start
+| Folder | What is in it |
+|---|---|
+| `cvd-ai-python/` | The evaluation, the training script, the saved model and the FastAPI model server. |
+| `cvd-frontend/` | The React app. The calculator only needs the model server. |
+| `cvd-backend/` | The Express API for accounts, saved results and the assistant. Optional. |
+| `docs/` | Diagrams and screenshots. |
 
-### 1) ML service (FastAPI)
+The model server takes raw measurements. Nothing is scaled in the browser. Blank optional inputs are filled by the saved pipeline, the same way they were filled when the model was tested.
+
+## Run it locally
+
+The calculator and the "How it was tested" page need only steps 1 and 2.
+
+**1. Model server** (Python 3.12)
 
 ```bash
 cd cvd-ai-python
@@ -63,66 +89,68 @@ python3 -m pip install -r requirements.txt
 python3 run_server.py
 ```
 
-Service runs on `http://localhost:8001`. Use Python 3.12 and the pinned versions in `requirements.txt`. The saved model only loads with the scikit-learn version it was saved with, and the server stops at startup if they differ.
+It runs on `http://localhost:8001`. Use the pinned versions. The saved model only loads with the scikit-learn version it was saved with, and the server stops at startup if they differ.
 
-The calculator and the "How it was tested" page work with only this service and the frontend running.
-
-### 2) Backend (Express/TypeScript)
-
-```bash
-cd cvd-backend
-npm install
-npm run dev
-```
-
-### 3) Frontend (React/Vite)
+**2. Frontend**
 
 ```bash
 cd cvd-frontend
+cp .env.example .env
 npm install
 npm run dev
 ```
 
-## ML Pipeline Entry Points
+It runs on `http://localhost:5173`.
 
-- `cvd-ai-python/src/data_preprocess.py`, `src/train.py`, `src/evaluate.py`: the old pipeline. Kept so the report can reproduce the earlier numbers. The app no longer uses its models.
-- `cvd-ai-python/src/evaluate_honest.py`: the December 2026 re-evaluation (cross-validation, calibration, Framingham baseline). Use this one for results.
-- `cvd-ai-python/src/train_final.py`: fit the one model the app serves (logistic regression, no balancing, all 4,240 rows) and save it with its whole pipeline to `Trained_Models/chd_risk_pipeline.pkl`. It reuses the pipeline from `evaluate_honest.py`.
-- `cvd-ai-python/src/inference.py`: local model inference utility.
+**3. Backend** (optional: accounts, history, assistant)
 
-Example:
+```bash
+cd cvd-backend
+cp .env.example .env   # then fill in MONGODB_URI, JWT_SECRET, OPENAI_API_KEY
+npm install
+npm run dev
+```
+
+Without `MONGODB_URI` it still starts and serves the assistant only. When the frontend cannot reach the backend, it hides the sign-in, history and assistant links.
+
+## Reproduce the results
 
 ```bash
 cd cvd-ai-python
-python3 src/evaluate_honest.py
+python3 src/evaluate_honest.py   # about 90 seconds, rewrites reports/2026-12-reevaluation/
+python3 src/train_final.py       # fits the model the app serves, on all 4,240 rows
 ```
 
-## Visual Outputs
+| Script | What it does |
+|---|---|
+| `src/evaluate_honest.py` | The December 2026 re-evaluation: cross-validation, calibration, Framingham baseline. Use this one for results. |
+| `src/train_final.py` | Fits the one model the app serves and saves it with its whole pipeline to `Trained_Models/chd_risk_pipeline.pkl`. It reuses the pipeline from `evaluate_honest.py`. |
+| `src/data_preprocess.py`, `src/train.py`, `src/evaluate.py` | The old pipeline. Kept so the report can reproduce the earlier numbers. The app no longer uses its models. |
 
-The plots below come from the old evaluation (`src/evaluate.py`) and show the earlier, invalid numbers. Current plots are in `cvd-ai-python/reports/2026-12-reevaluation/`.
+The plots in `cvd-ai-python/VisualizedImages/` come from the old evaluation and show the earlier, invalid numbers. Current plots are in `cvd-ai-python/reports/2026-12-reevaluation/`.
 
-Evaluation artifacts are generated in `cvd-ai-python/VisualizedImages/`:
+## Deploying
 
-- `roc_curve.png`
-- `confusion_matrix_best_model.png`
-- `feature_importance_random_forest.png`
-- `model_metrics.csv`
+| Part | Where | Notes |
+|---|---|---|
+| Frontend | Vercel | Needs `VITE_ML_API_URL` and `VITE_API_URL`. |
+| Model server | Render | Python 3.12. Needs `ALLOWED_ORIGINS` set to the frontend address. |
+| Backend | Any Node host | [`render.yaml`](render.yaml) is a ready blueprint for Render. It asks for `MONGODB_URI` and `OPENAI_API_KEY`. `FRONTEND_URL` must be the frontend address. |
 
-![ROC Curve](cvd-ai-python/VisualizedImages/roc_curve.png)
-![Best Model Confusion Matrix](cvd-ai-python/VisualizedImages/confusion_matrix_best_model.png)
-![Random Forest Feature Importance](cvd-ai-python/VisualizedImages/feature_importance_random_forest.png)
+## Limits
 
-## Architecture Diagrams
+- The data is a public teaching file (`framingham.csv`), not research-grade data. Its exact origin could not be verified.
+- Everything is cross-validation inside that one file. The model has not been tested on people from another place or time.
+- The model predicts coronary heart disease. The Framingham score predicts all cardiovascular disease. The two are close, not identical.
+- The data covers ages 32 to 70. Outside that range the calculator warns that the estimate is less reliable.
+
+The full list is in section 6 of the [report](cvd-ai-python/reports/2026-12-reevaluation/REPORT.md).
+
+## Architecture diagrams
 
 - Class diagram: `docs/diagrams/ClassDiagram.drawio`
 - Sequence diagram: `docs/diagrams/sequenceDiagram.drawio`
 
-## Makefile Shortcuts
+## License
 
-```bash
-make train-final
-make ml-api
-make preprocess
-make train
-make evaluate
-```
+MIT. See [LICENSE](LICENSE).

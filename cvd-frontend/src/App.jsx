@@ -10,7 +10,7 @@ import { Navigation } from "./components/Navigation";
 import { Footer } from "./components/Footer";
 import { useAuth } from "./hooks/useAuth";
 
-// Pages that need an account: saved history and the assistant.
+// The only page that needs an account: saved history.
 function ProtectedRoute({ children }) {
   const { user } = useAuth();
   return user ? children : <Navigate to="/login" replace />;
@@ -33,10 +33,10 @@ function App() {
               {/* The calculator is the home page and needs no account. */}
               <Route path="/" element={<CalculatorPage />} />
               <Route path="/methods" element={<MethodsPage />} />
+              <Route path="/assistant" element={<AssistantPage />} />
               <Route path="/login" element={<SignedOutRoute><SignInPage /></SignedOutRoute>} />
               <Route path="/signup" element={<SignedOutRoute><SignUpPage /></SignedOutRoute>} />
               <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
-              <Route path="/assistant" element={<ProtectedRoute><AssistantPage /></ProtectedRoute>} />
               {/* Old addresses (/home, /dashboard, /analyze) and typos go to the calculator. */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

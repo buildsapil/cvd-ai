@@ -3,6 +3,7 @@ import type { RiskOutput } from "@/services/api";
 import { INPUT_LABEL } from "@/lib/fields";
 import { MAIN_MODEL } from "@/lib/report";
 import type { SaveState } from "./CalculatorPage";
+import { useBackendStatus } from "../hooks/useBackendStatus";
 
 const percent = (risk: number) => `${(risk * 100).toFixed(1)}%`;
 
@@ -18,6 +19,7 @@ export function RiskResult({ result, saveState }: { result: RiskOutput; saveStat
   const headline = inHundred(result.model_risk);
   const filledIn = Object.entries(result.filled_in).filter(([name]) => INPUT_LABEL[name]?.unit);
   const educationBlank = "education" in result.filled_in;
+  const backendUp = useBackendStatus() === "up";
 
   return (
     <section aria-labelledby="result-title" className="rounded border border-line p-5">
@@ -81,6 +83,14 @@ export function RiskResult({ result, saveState }: { result: RiskOutput; saveStat
           How the model was tested, and its limits
         </Link>
       </p>
+      {backendUp && (
+        <p className="mt-2 text-sm">
+          <Link to="/assistant" className="link">
+            Ask a general question about these terms
+          </Link>{" "}
+          <span className="text-sub">(answered by a language model, not medical advice)</span>
+        </p>
+      )}
 
       <p className="mt-4 border-t border-line pt-3 text-sm text-sub">
         {saveState === "saving" && "Saving to your history…"}
@@ -98,11 +108,16 @@ export function RiskResult({ result, saveState }: { result: RiskOutput; saveStat
         )}
         {saveState === "signed-out" && (
           <>
-            This result is not saved.{" "}
-            <Link to="/login" className="link">
-              Sign in
-            </Link>{" "}
-            to keep a history.
+            This result is not saved.
+            {backendUp && (
+              <>
+                {" "}
+                <Link to="/login" className="link">
+                  Sign in
+                </Link>{" "}
+                to keep a history.
+              </>
+            )}
           </>
         )}
       </p>
