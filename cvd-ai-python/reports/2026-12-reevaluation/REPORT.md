@@ -1,6 +1,6 @@
 # CVD-AI: an honest re-evaluation
 
-**Technical report, December 2026. Apil Acharya.**
+**Technical report. Apil Acharya.**
 
 This is a technical report, not a peer-reviewed paper. It re-checks the models from my final-year project, CVD-AI. The headings loosely follow the TRIPOD+AI checklist, the reporting standard for clinical prediction models [1].
 
