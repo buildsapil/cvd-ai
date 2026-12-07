@@ -17,7 +17,7 @@ This is a technical report, not a peer-reviewed paper. It re-checks the models f
 
 CVD-AI was a team project: a machine learning pipeline, a model API and a web app. A user enters their measurements and sees a 10-year risk.
 
-When I re-read the code in December 2026, I saw that the way we tested the models could not be trusted. The goal of this report is narrow: **measure how good these models really are, and compare them with a risk score doctors already use.** I did not try to build a better model. All model settings are the ones the project already had.
+When I re-read the code, I saw that the way we tested the models could not be trusted. The goal of this report is narrow: **measure how good these models really are, and compare them with a risk score doctors already use.** I did not try to build a better model. All model settings are the ones the project already had.
 
 ## 2. Data
 

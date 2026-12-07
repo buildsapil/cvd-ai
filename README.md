@@ -4,7 +4,7 @@
 
 Live: **https://cvd-ai.vercel.app** · Technical report: [REPORT.md](cvd-ai-python/reports/2026-12-reevaluation/REPORT.md)
 
-CVD-AI estimates the chance that a person gets coronary heart disease within 10 years, from 15 routine measurements. It started as a final-year team project. In December 2026 the models were tested again from scratch, the first results turned out to be wrong, and the app was rebuilt around what the new tests showed.
+CVD-AI estimates the chance that a person gets coronary heart disease within 10 years, from 15 routine measurements. It began as a final-year team project. The first test results did not hold up when they were checked, so every model was tested again from scratch, and the app is built around what those tests showed.
 
 It is a student research project. It is not a medical device and does not give medical advice.
 
@@ -44,7 +44,7 @@ All 16 model and balancing combinations are in [results.md](cvd-ai-python/report
 
 ## What we got wrong first
 
-This README used to say the best model was an SVM with ROC-AUC 0.79. That number was not real.
+The project first reported that the best model was an SVM with ROC-AUC 0.79. That number was not real.
 
 - The saved SVM was tested on rows it had been trained on: 576 of the 728 test rows.
 - 601 people were removed as "outliers" before testing. They included a quarter of all cases.
@@ -123,7 +123,7 @@ python3 src/train_final.py       # fits the model the app serves, on all 4,240 r
 
 | Script | What it does |
 |---|---|
-| `src/evaluate_honest.py` | The December 2026 re-evaluation: cross-validation, calibration, Framingham baseline. Use this one for results. |
+| `src/evaluate_honest.py` | The evaluation: cross-validation, calibration, Framingham baseline. Use this one for results. |
 | `src/train_final.py` | Fits the one model the app serves and saves it with its whole pipeline to `Trained_Models/chd_risk_pipeline.pkl`. It reuses the pipeline from `evaluate_honest.py`. |
 | `src/data_preprocess.py`, `src/train.py`, `src/evaluate.py` | The old pipeline. Kept so the report can reproduce the earlier numbers. The app no longer uses its models. |
 

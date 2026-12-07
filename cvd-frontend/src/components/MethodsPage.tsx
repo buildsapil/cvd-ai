@@ -21,7 +21,7 @@ export function MethodsPage() {
     <article className="mx-auto max-w-3xl px-4 py-8">
       <h1 className="text-2xl font-semibold sm:text-3xl">How it was tested</h1>
       <p className="mt-2 text-lg text-sub">
-        A short version of the technical report from December 2026. The{" "}
+        A short version of the technical report. The{" "}
         <a href={REPORT_URL} className="link">
           full report
         </a>{" "}
@@ -241,8 +241,8 @@ export function MethodsPage() {
           </table>
         </TableWrap>
         <p>
-          Tested honestly, that SVM scores 0.66. Logistic regression beats it in all 25 folds. The earlier version of
-          this app showed the SVM&apos;s number. It now shows the logistic regression.
+          Tested honestly, that SVM scores 0.66. Logistic regression beats it in all 25 folds, so the calculator uses the
+          logistic regression.
         </p>
       </Section>
 
