@@ -164,7 +164,7 @@ export function CalculatorPage() {
     setLoading(true);
     setSlow(false);
     setServerError(null);
-    // The model server sleeps when unused and can take a while to wake up. Say so instead of looking stuck.
+    // The first request after a quiet period is slow. After a few seconds, add one calm line so it does not look stuck.
     const slowTimer = window.setTimeout(() => setSlow(true), 4000);
     try {
       const output = await riskApi.estimate(input);
@@ -387,12 +387,14 @@ export function CalculatorPage() {
           <div>
             {loading ? (
               <Panel>
-                <p className="font-medium">Calculating…</p>
-                {slow && (
-                  <p className="mt-2 text-sm text-sub">
-                    The model server sleeps when nobody uses it. Waking it can take up to a minute.
-                  </p>
-                )}
+                <p className="flex items-center gap-3 font-medium" role="status">
+                  <span
+                    aria-hidden="true"
+                    className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-accent"
+                  />
+                  Calculating…
+                </p>
+                {slow && <p className="mt-2 text-sm text-sub">This can take a little longer the first time.</p>}
               </Panel>
             ) : serverError ? (
               <Panel>
