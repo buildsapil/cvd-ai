@@ -1,6 +1,8 @@
 # CVD-AI: Cardiovascular Disease Risk Prediction System
 
-CVD-AI is an end-to-end project for 10-year cardiovascular disease risk prediction using the Framingham dataset. It combines a Python ML pipeline, a FastAPI model service, an Express backend, and a React frontend.
+CVD-AI estimates 10-year coronary heart disease risk from 15 routine measurements, using the public Framingham teaching file. It combines a Python ML pipeline, a FastAPI model service, an Express backend, and a React frontend. It is a student research project, not medical advice.
+
+Live app: https://cvd-ai.vercel.app
 
 ## Key Results
 
@@ -26,9 +28,9 @@ This README used to report SVM as the best model with ROC-AUC 0.7919 on one 80/2
 
 ## Project Components
 
-- **ML Core (`cvd-ai-python/`)**: preprocessing, training scripts, model artifacts, evaluation utilities, FastAPI model server.
-- **Backend (`cvd-backend/`)**: Express + TypeScript API for application services and integration.
-- **Frontend (`cvd-frontend/`)**: React + Vite interface for prediction and user workflows.
+- **ML Core (`cvd-ai-python/`)**: evaluation, training scripts, saved models, and the FastAPI model server. The server has one endpoint, `POST /risk`. It takes the raw measurements and returns the logistic regression risk and the Framingham Risk Score.
+- **Backend (`cvd-backend/`)**: Express + TypeScript API for accounts, saved results, and the assistant (general heart-health questions answered by a language model). The calculator does not need it.
+- **Frontend (`cvd-frontend/`)**: React + Vite. The home page is the calculator. "How it was tested" shows the results of the re-evaluation.
 - **Docs (`docs/`)**: architecture diagrams and supporting project materials.
 
 ## Repository Structure
@@ -61,7 +63,9 @@ python3 -m pip install -r requirements.txt
 python3 run_server.py
 ```
 
-Service runs on `http://localhost:8001`.
+Service runs on `http://localhost:8001`. Use Python 3.12 and the pinned versions in `requirements.txt`. The saved model only loads with the scikit-learn version it was saved with, and the server stops at startup if they differ.
+
+The calculator and the "How it was tested" page work with only this service and the frontend running.
 
 ### 2) Backend (Express/TypeScript)
 
@@ -81,10 +85,9 @@ npm run dev
 
 ## ML Pipeline Entry Points
 
-- `cvd-ai-python/src/data_preprocess.py`: clean raw data and create processed datasets.
-- `cvd-ai-python/src/train.py`: train and persist model artifacts.
-- `cvd-ai-python/src/evaluate.py`: evaluate saved models and generate plots/metrics.
+- `cvd-ai-python/src/data_preprocess.py`, `src/train.py`, `src/evaluate.py`: the old pipeline. Kept so the report can reproduce the earlier numbers. The app no longer uses its models.
 - `cvd-ai-python/src/evaluate_honest.py`: the December 2026 re-evaluation (cross-validation, calibration, Framingham baseline). Use this one for results.
+- `cvd-ai-python/src/train_final.py`: fit the one model the app serves (logistic regression, no balancing, all 4,240 rows) and save it with its whole pipeline to `Trained_Models/chd_risk_pipeline.pkl`. It reuses the pipeline from `evaluate_honest.py`.
 - `cvd-ai-python/src/inference.py`: local model inference utility.
 
 Example:
@@ -117,8 +120,9 @@ Evaluation artifacts are generated in `cvd-ai-python/VisualizedImages/`:
 ## Makefile Shortcuts
 
 ```bash
+make train-final
+make ml-api
 make preprocess
 make train
 make evaluate
-make ml-api
 ```
