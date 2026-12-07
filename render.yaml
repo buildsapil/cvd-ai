@@ -1,0 +1,27 @@
+# Render blueprint for the Express backend (accounts, saved history, assistant).
+# It does nothing until someone creates a Blueprint from it in the Render dashboard:
+#   New > Blueprint > pick this repository.
+# Render then asks for the two secrets marked "sync: false".
+# The Python model server is a separate, existing Render service and is not defined here.
+services:
+  - type: web
+    name: cvd-ai-backend
+    runtime: node
+    plan: free
+    rootDir: cvd-backend
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        value: https://cvd-ai.vercel.app
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI # MongoDB connection string. Leave empty to run the assistant only.
+        sync: false
+      - key: OPENAI_API_KEY # Needed for the assistant.
+        sync: false
