@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { useBackendStatus } from "../hooks/useBackendStatus";
 
 // Same password rule as the backend (cvd-backend/src/middleware/validation.ts), with a longer minimum.
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
@@ -9,6 +10,7 @@ const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 export function SignUpPage() {
   const navigate = useNavigate();
   const { register, loading, error } = useAuth();
+  const backend = useBackendStatus();
   const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "", confirm: "" });
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -57,6 +59,12 @@ export function SignUpPage() {
         important password.
       </p>
 
+      {!backend.checking && !backend.accounts && (
+        <p role="alert" className="mt-4 rounded border border-line p-4 text-warn">
+          Accounts are not available right now. The calculator works without one.
+        </p>
+      )}
+
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div className="grid grid-cols-2 gap-3">
           {field("firstName", "First name", "text", "given-name")}
@@ -71,7 +79,7 @@ export function SignUpPage() {
             {problem || error}
           </p>
         )}
-        <button type="submit" className="btn w-full" disabled={loading}>
+        <button type="submit" className="btn w-full" disabled={loading || (!backend.checking && !backend.accounts)}>
           {loading ? "Creating…" : "Create account"}
         </button>
       </form>

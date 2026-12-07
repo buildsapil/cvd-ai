@@ -1,6 +1,5 @@
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
-import { useBackendStatus } from "../hooks/useBackendStatus";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `py-1 ${isActive ? "text-ink font-semibold border-b-2 border-accent" : "text-sub hover:text-ink"}`;
@@ -8,8 +7,6 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function Navigation() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  // Accounts and the assistant need the backend. Each link only shows when its part works.
-  const backend = useBackendStatus();
 
   const handleSignOut = async () => {
     await logout();
@@ -31,12 +28,10 @@ export function Navigation() {
         <NavLink to="/methods" className={linkClass}>
           How it was tested
         </NavLink>
-        {backend.assistant && (
-          <NavLink to="/assistant" className={linkClass}>
-            Ask a question
-          </NavLink>
-        )}
-        {!backend.accounts ? null : user ? (
+        <NavLink to="/assistant" className={linkClass}>
+          Ask a question
+        </NavLink>
+        {user ? (
           <>
             <NavLink to="/history" className={linkClass}>
               History

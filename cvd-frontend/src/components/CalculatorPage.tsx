@@ -8,7 +8,6 @@ import { EDUCATION_OPTIONS, NUMBER_FIELDS, checkNumber, isOutsideData } from "@/
 import type { NumberFieldName } from "@/lib/fields";
 import { MODEL_USED } from "@/lib/report";
 import { RiskResult } from "./RiskResult";
-import { useBackendStatus } from "../hooks/useBackendStatus";
 
 type YesNo = "" | "yes" | "no";
 type YesNoName = "currentSmoker" | "BPMeds" | "diabetes" | "prevalentStroke" | "prevalentHyp";
@@ -82,7 +81,6 @@ function toRiskInput(values: FormValues): RiskInput {
 
 export function CalculatorPage() {
   const { user } = useAuth();
-  const backend = useBackendStatus();
   const [values, setValues] = useState<FormValues>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showErrors, setShowErrors] = useState(false);
@@ -254,12 +252,10 @@ export function CalculatorPage() {
           <Link to="/methods" className="link">How it was tested</Link>
           <span className="text-sub"> · the results, the mistakes we fixed, the limits</span>
         </li>
-        {backend.assistant && (
-          <li>
-            <Link to="/assistant" className="link">Ask a question</Link>
-            <span className="text-sub"> · general heart-health questions, answered by a language model</span>
-          </li>
-        )}
+        <li>
+          <Link to="/assistant" className="link">Ask a question</Link>
+          <span className="text-sub"> · general heart-health questions, answered by a language model</span>
+        </li>
       </ul>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-12">

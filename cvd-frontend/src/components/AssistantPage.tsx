@@ -86,7 +86,7 @@ export function AssistantPage() {
       </p>
       {!backend.checking && !backend.assistant && (
         <p role="alert" className="mt-4 rounded border border-line p-4 text-warn">
-          The assistant is offline right now. The calculator still works.
+          The assistant is not available right now. The calculator still works.
         </p>
       )}
       <div className="mt-3 rounded border border-line bg-wash p-4 text-sm">

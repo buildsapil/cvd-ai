@@ -16,8 +16,8 @@ It is a student research project. It is not a medical device and does not give m
 |---|---|
 | [Calculator](https://cvd-ai.vercel.app) | Enter your values. Get one risk, written as "about N in 100 people". Next to it: the Framingham Risk Score for the same values, and the average in the data (15.2%). No account needed. |
 | [How it was tested](https://cvd-ai.vercel.app/methods) | The data, the full results table, both plots, what we got wrong first, and the limits. |
-| Ask a question | General heart-health questions answered by a language model. Clearly labelled, no diagnosis, no treatment advice. Shown only while the backend is online. |
-| History | Saved results for signed-in users. Shown only while the backend is online. |
+| Ask a question | General heart-health questions answered by a language model. Clearly labelled, no diagnosis, no treatment advice. Needs the backend and its OpenAI key. |
+| History | Saved results for signed-in users. Needs the backend and its database. |
 
 ## The short version of the results
 
@@ -111,7 +111,7 @@ npm install
 npm run dev
 ```
 
-Without `MONGODB_URI` it still starts and serves the assistant only. When the frontend cannot reach the backend, it hides the sign-in, history and assistant links.
+Without `MONGODB_URI` it still starts and serves the assistant only. When a part of the backend is not available, its page says so and turns off its button.
 
 ## Reproduce the results
 
