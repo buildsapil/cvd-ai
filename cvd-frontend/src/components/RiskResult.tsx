@@ -3,6 +3,7 @@ import type { RiskOutput } from "@/services/api";
 import { INPUT_LABEL } from "@/lib/fields";
 import { MAIN_MODEL } from "@/lib/report";
 import type { SaveState } from "./CalculatorPage";
+import { AskBox } from "./AskBox";
 
 const percent = (risk: number) => `${(risk * 100).toFixed(1)}%`;
 
@@ -81,12 +82,23 @@ export function RiskResult({ result, saveState }: { result: RiskOutput; saveStat
           How the model was tested, and its limits
         </Link>
       </p>
-      <p className="mt-2 text-sm">
-        <Link to="/assistant" className="link">
-          Ask a general question about these terms
-        </Link>{" "}
-        <span className="text-sub">(answered by a language model, not medical advice)</span>
-      </p>
+
+      <div className="mt-5 border-t border-line pt-4">
+        <h3 className="font-semibold">Ask about this result</h3>
+        <p className="mb-3 mt-1 text-sm text-sub">
+          Answered by a language model (OpenAI gpt-4o-mini), not a doctor. General information only. It can be wrong.
+          It is told the two risk numbers above and nothing else about you.
+        </p>
+        <AskBox
+          key={`${result.model_risk}-${result.framingham_risk}`}
+          context={{
+            riskPercentage: Number((result.model_risk * 100).toFixed(1)),
+            framinghamPercentage: Number((result.framingham_risk * 100).toFixed(1)),
+          }}
+          starters={["Explain this result in plain words", "Why do the two numbers differ?"]}
+          placeholder="For example: what is coronary heart disease?"
+        />
+      </div>
 
       <p className="mt-4 border-t border-line pt-3 text-sm text-sub">
         {saveState === "saving" && "Saving to your history…"}
