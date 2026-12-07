@@ -3,119 +3,43 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 142 40% 96%;
-    --foreground: 224 71.4% 4.1%;
-    --card: 140 35% 96%;
-    --card-foreground: 224 71.4% 4.1%;
-    --popover: 140 35% 96%;
-    --popover-foreground: 224 71.4% 4.1%;
-    --primary: 142 76% 36%;
-    --primary-foreground: 138 76% 97%;
-    --secondary: 138 14.3% 95.9%;
-    --secondary-foreground: 142 39.3% 11%;
-    --muted: 138 14.3% 95.9%;
-    --muted-foreground: 138 8.9% 46.1%;
-    --accent: 138 14.3% 95.9%;
-    --accent-foreground: 142 39.3% 11%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 138 13% 91%;
-    --input: 138 13% 91%;
-    --ring: 142 76% 36%;
-    --radius: 0.5rem;
-  }
-
-  .dark {
-    --background: 224 71.4% 4.1%;
-    --foreground: 210 20% 98%;
-    --card: 224 71.4% 4.1%;
-    --card-foreground: 210 20% 98%;
-    --popover: 224 71.4% 4.1%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 142 76% 36%;
-    --primary-foreground: 138 76% 97%;
-    --secondary: 215 27.9% 16.9%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 215 27.9% 16.9%;
-    --muted-foreground: 217.9 10.6% 64.9%;
-    --accent: 215 27.9% 16.9%;
-    --accent-foreground: 210 20% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 215 27.9% 16.9%;
-    --input: 215 27.9% 16.9%;
-    --ring: 142 76% 36%;
-  }
-
-  * {
-    border-color: hsl(var(--border));
-  }
-
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-    font-family: system-ui, -apple-system, sans-serif;
+    background-color: #ffffff;
+    color: #16181d;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
   }
 
-  /* Apply subtle green background to white elements */
-  input[type="text"],
-  input[type="number"],
-  input[type="email"],
-  input[type="password"],
-  select,
-  textarea {
-    background-color: hsl(140 35% 95%) !important;
+  :focus-visible {
+    outline: 2px solid #1f4f8f;
+    outline-offset: 2px;
   }
 }
 
 @layer components {
-  .gradient-bg {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  .link {
+    @apply text-accent underline underline-offset-2 hover:text-accent-dark;
   }
-
-  .medical-gradient {
-    background: linear-gradient(
-      135deg,
-      #10b981 0%,
-      #059669 25%,
-      #047857 50%,
-      #065f46 75%,
-      #064e3b 100%
-    );
+  .field-input {
+    @apply block h-10 w-full rounded border border-line bg-white px-3 text-base text-ink placeholder:text-sub/60;
   }
-
-  .glass-effect {
-    background: rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+  .field-input[aria-invalid="true"] {
+    @apply border-bad;
   }
-
-  .heart-pulse {
-    animation: none;
+  .btn {
+    @apply inline-flex h-10 items-center justify-center rounded bg-accent px-5 text-base font-medium text-white hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-60;
   }
-
-  @keyframes heartbeat {
-    0%,
-    100% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.1);
-    }
+  .btn-quiet {
+    @apply inline-flex h-10 items-center justify-center rounded border border-line bg-white px-4 text-base text-ink hover:bg-wash disabled:opacity-60;
   }
-
-  .floating {
-    animation: none;
+  .table-plain {
+    @apply w-full border-collapse text-left text-sm;
   }
-
-  @keyframes floating {
-    0%,
-    100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-20px);
-    }
+  .table-plain th {
+    @apply border-b border-ink/40 px-2 py-2 font-semibold align-bottom;
+  }
+  .table-plain td {
+    @apply border-b border-line px-2 py-2 align-top;
   }
 }

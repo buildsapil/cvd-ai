@@ -4,6 +4,7 @@ import {
   type AuthenticatedRequest,
 } from "../middleware/auth.js";
 import {
+  CURRENT_MODEL_NAME,
   streamAIHealthResponse,
   type HealthContext,
   validateHealthContext,
@@ -32,7 +33,10 @@ router.post(
 
       try {
         // Get only the latest CVD risk score
-        const latestReport = await CVDReport.findOne({ user: req.user._id })
+        const latestReport = await CVDReport.findOne({
+          user: req.user._id,
+          "predictionResult.modelUsed": CURRENT_MODEL_NAME,
+        })
           .sort({ reportDate: -1 })
           .select("predictionResult.riskScore")
           .lean();
@@ -43,7 +47,7 @@ router.post(
         ) {
           context.riskPercentage = latestReport.predictionResult.riskScore;
         }
-        // Note: If no risk percentage is found, context will be empty and AI will request assessment
+        // If there is no result from the current model, the assistant answers without one.
       } catch (contextError) {
         console.warn("Error gathering context for AI response:", contextError);
         // Continue without context if there's an error gathering it
@@ -102,7 +106,10 @@ router.post(
         try {
           // Get only the latest CVD risk score if not provided in explicit context
           if (context.riskPercentage === undefined) {
-            const latestReport = await CVDReport.findOne({ user: req.user._id })
+            const latestReport = await CVDReport.findOne({
+          user: req.user._id,
+          "predictionResult.modelUsed": CURRENT_MODEL_NAME,
+        })
               .sort({ reportDate: -1 })
               .select("predictionResult.riskScore")
               .lean();

@@ -177,98 +177,70 @@ export const cvdReportsApi = {
   },
 };
 
-// ML Model Prediction Types
-interface ModelPredictionInput {
-  male: number;
+// ---------------------------------------------------------------------------
+// Python model server: the risk calculator. Needs no account.
+// ---------------------------------------------------------------------------
+
+// Raw measurements. Nothing is scaled here: the saved pipeline on the server
+// does that. null means "left blank", and the pipeline fills it in.
+export interface RiskInput {
+  male: 0 | 1;
   age: number;
-  education: number;
-  currentSmoker: number;
-  cigsPerDay: number;
-  BPMeds: number;
-  prevalentStroke: number;
-  prevalentHyp: number;
-  diabetes: number;
-  totChol: number;
+  currentSmoker: 0 | 1;
+  BPMeds: 0 | 1;
+  diabetes: 0 | 1;
   sysBP: number;
-  diaBP: number;
   BMI: number;
-  heartRate: number;
-  glucose: number;
+  education: number | null;
+  cigsPerDay: number | null;
+  prevalentStroke: 0 | 1 | null;
+  prevalentHyp: 0 | 1 | null;
+  totChol: number | null;
+  diaBP: number | null;
+  heartRate: number | null;
+  glucose: number | null;
 }
 
-interface ModelPredictionOutput {
-  prediction: number;
-  probabilities: number[];
+export interface RiskOutput {
+  model: string;
+  model_risk: number; // 0 to 1, coronary heart disease within 10 years
+  framingham_risk: number; // 0 to 1, any cardiovascular disease within 10 years
+  dataset_rate: number; // 0 to 1, share of cases in the data
+  filled_in: Record<string, number>; // blank inputs and the value used instead
+  outside_training_range: string[];
 }
 
-interface ModelResult {
-  name: string;
-  prediction: number;
-  probabilities: number[];
-}
+const ML_API_BASE_URL = (
+  import.meta.env.VITE_ML_API_URL || "http://localhost:8001"
+).replace(/\/$/, "");
 
-// Python ML API Base URL
-const ML_API_BASE_URL =
-  (import.meta.env.VITE_ML_API_URL || "http://localhost:8001").replace(
-    /\/$/,
-    ""
-  );
-
-// CVD Prediction API
-export const cvdPredictionApi = {
-  // Predict using a specific model
-  predictWithModel: async (
-    modelName: string,
-    data: ModelPredictionInput
-  ): Promise<ModelPredictionOutput> => {
-    const response = await fetch(`${ML_API_BASE_URL}/predict/${modelName}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-
-    if (!response.ok) {
-      const errorPayload = await response
-        .json()
-        .catch(() => ({ message: response.statusText }));
-      throw new ApiError(
-        errorPayload.message || `ML API Error: ${response.statusText}`,
-        response.status,
-        errorPayload
-      );
+export const riskApi = {
+  estimate: async (input: RiskInput): Promise<RiskOutput> => {
+    let response: Response;
+    try {
+      response = await fetch(`${ML_API_BASE_URL}/risk`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      });
+    } catch {
+      throw new ApiError("Could not reach the model server.", 0, null);
     }
 
+    if (!response.ok) {
+      const payload = await response.json().catch(() => null);
+      // FastAPI reports a rejected input as { detail: [{ loc, msg }, ...] }
+      const detail = Array.isArray(payload?.detail)
+        ? payload.detail
+            .map((d: { loc?: string[]; msg?: string }) => `${d.loc?.slice(-1)[0]}: ${d.msg}`)
+            .join("; ")
+        : null;
+      throw new ApiError(
+        detail || `The model server answered with an error (${response.status}).`,
+        response.status,
+        payload
+      );
+    }
     return response.json();
-  },
-
-  // Predict using all models
-  predictWithAllModels: async (
-    data: ModelPredictionInput
-  ): Promise<ModelResult[]> => {
-    const models = [
-      { name: "decision-tree", displayName: "Decision Tree" },
-      { name: "random-forest", displayName: "Random Forest" },
-      { name: "logistic-regression", displayName: "Logistic Regression" },
-      { name: "svm", displayName: "Support Vector Machine" },
-      { name: "knn", displayName: "K-Nearest Neighbors" },
-    ];
-
-    const results = await Promise.all(
-      models.map(async (model) => {
-        const prediction = await cvdPredictionApi.predictWithModel(
-          model.name,
-          data
-        );
-        return {
-          name: model.displayName,
-          prediction: prediction.prediction, // 0 or 1 (no CVD risk / CVD risk)
-          probabilities: prediction.probabilities, // [no_risk_prob, risk_prob]
-        };
-      })
-    );
-
-    return results;
   },
 };
