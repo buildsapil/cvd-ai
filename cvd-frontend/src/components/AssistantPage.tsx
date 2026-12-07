@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { getToken } from "@/services/api";
+import { useBackendStatus } from "../hooks/useBackendStatus";
 
 interface Message {
   from: "you" | "assistant";
@@ -16,6 +18,7 @@ export function AssistantPage() {
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const backend = useBackendStatus();
 
   const handleAsk = async (event: FormEvent) => {
     event.preventDefault();
@@ -73,7 +76,19 @@ export function AssistantPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="text-2xl font-semibold sm:text-3xl">Assistant</h1>
+      <h1 className="text-2xl font-semibold sm:text-3xl">Ask a question</h1>
+      <p className="mt-2 text-lg text-sub">
+        General questions about heart health, for example what a measurement in the{" "}
+        <Link to="/" className="link">
+          calculator
+        </Link>{" "}
+        means.
+      </p>
+      {backend === "down" && (
+        <p role="alert" className="mt-4 rounded border border-line p-4 text-warn">
+          The assistant is offline right now. The calculator still works.
+        </p>
+      )}
       <div className="mt-3 rounded border border-line bg-wash p-4 text-sm">
         <p className="font-semibold">General education from a language model. Not medical advice.</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -115,7 +130,7 @@ export function AssistantPage() {
             maxLength={500}
             className="field-input"
           />
-          <button type="submit" className="btn" disabled={busy || !question.trim()}>
+          <button type="submit" className="btn" disabled={busy || !question.trim() || backend === "down"}>
             {busy ? "Waiting…" : "Ask"}
           </button>
         </div>
