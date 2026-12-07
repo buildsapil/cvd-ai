@@ -28,13 +28,13 @@ export function Navigation() {
         <NavLink to="/methods" className={linkClass}>
           How it was tested
         </NavLink>
+        <NavLink to="/assistant" className={linkClass}>
+          Assistant
+        </NavLink>
         {user ? (
           <>
             <NavLink to="/history" className={linkClass}>
               History
-            </NavLink>
-            <NavLink to="/assistant" className={linkClass}>
-              Assistant
             </NavLink>
             <button type="button" onClick={handleSignOut} className="py-1 text-sub hover:text-ink">
               Sign out
