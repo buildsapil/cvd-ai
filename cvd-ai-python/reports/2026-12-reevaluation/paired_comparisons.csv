@@ -1,0 +1,7 @@
+a,b,metric,mean_difference,sd_difference,folds_a_better,folds_total
+Logistic Regression | none,Framingham Risk Score (as published),roc_auc,0.008085178326918338,0.007816280088311353,23,25
+Logistic Regression | none,Framingham Risk Score (recalibrated),brier,-0.0011935510479767514,0.0009843547480674207,3,25
+Logistic Regression | none,SVM | smote,roc_auc,0.06584834624143766,0.01585096403827255,25,25
+Logistic Regression | smote,Logistic Regression | none,roc_auc,-0.0015819015063404862,0.004953440201306613,8,25
+Logistic Regression | smote,Logistic Regression | none,brier,0.09458437449072468,0.004561594513989478,25,25
+Logistic Regression | class_weight,Logistic Regression | none,brier,0.0936473451223713,0.00413741301790058,25,25

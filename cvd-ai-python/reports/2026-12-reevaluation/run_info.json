@@ -1,0 +1,62 @@
+{
+  "cv": {
+    "n_splits": 5,
+    "n_repeats": 5,
+    "seed": 2026
+  },
+  "model_seed": 4,
+  "data": {
+    "rows": 4240,
+    "cases": 644,
+    "rows_with_missing_value": 582
+  },
+  "old_pipeline": {
+    "rows_raw": 4240,
+    "cases_raw": 644,
+    "rows_after_filter": 3639,
+    "cases_after_filter": 484,
+    "rows_removed": 601,
+    "cases_removed": 160,
+    "case_rate_removed": 0.26622296173044924,
+    "case_rate_kept": 0.13300357241000274,
+    "diabetics_raw": 109,
+    "diabetics_after_filter": 19,
+    "old_test_rows": 728,
+    "old_test_cases": 84,
+    "old_all_negative_accuracy": 0.8846153846153846,
+    "svm_smote_single_split_auc": 0.649133022774327,
+    "svm_smote_filtered_cv_auc_mean": 0.6271126940818317,
+    "svm_smote_filtered_cv_auc_sd": 0.02459440766803425,
+    "svm_smote_filtered_cv_auc_min": 0.5871632329635499,
+    "svm_smote_filtered_cv_auc_max": 0.6729622428807163
+  },
+  "saved_svm_check": {
+    "saved_svm_trained_with_split_seed": 42,
+    "readme_test_rows": 728,
+    "readme_test_rows_seen_in_training": 576,
+    "readme_test_rows_never_seen": 152,
+    "cases_among_never_seen": 25,
+    "auc_all_readme_test_rows": 0.7919162230109436,
+    "auc_rows_seen_in_training": 0.9334327771038915,
+    "auc_rows_never_seen": 0.45921259842519685
+  },
+  "leaky_preprocessing_check": {
+    "Logistic Regression | none": {
+      "auc_leaky_mean": 0.7249500441566442,
+      "auc_honest_mean": 0.7254626605412834,
+      "mean_difference_leaky_minus_honest": -0.0005126163846391574
+    },
+    "SVM | smote": {
+      "auc_leaky_mean": 0.6595265758660396,
+      "auc_honest_mean": 0.6596143142998458,
+      "mean_difference_leaky_minus_honest": -8.773843380618818e-05
+    }
+  },
+  "versions": {
+    "python": "3.12.15",
+    "scikit-learn": "1.6.1",
+    "imbalanced-learn": "0.12.4",
+    "numpy": "2.1.3",
+    "pandas": "2.2.3"
+  }
+}
