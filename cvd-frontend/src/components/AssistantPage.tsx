@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { getToken } from "@/services/api";
+import { BACKEND_URL as API_URL } from "@/lib/config";
 import { useBackendStatus } from "../hooks/useBackendStatus";
 
 interface Message {
@@ -9,7 +10,6 @@ interface Message {
   text: string;
 }
 
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 // A question box for general heart-health questions, answered by a language model.
 // No account needed. For a signed-in user the server adds their latest saved risk from the calculator.

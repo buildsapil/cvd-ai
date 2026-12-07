@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BACKEND_URL as API_URL } from "@/lib/config";
 
 // What the backend can do right now.
 // accounts: sign-in and saved history (needs its database).
@@ -9,7 +10,6 @@ export interface BackendStatus {
   assistant: boolean;
 }
 
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
 const OFFLINE = { accounts: false, assistant: false };
 
 // One health check per page load, shared by every component that asks.
