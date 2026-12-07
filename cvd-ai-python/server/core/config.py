@@ -1,16 +1,10 @@
 from pathlib import Path
 
-# Get the base directory = project root (where Trained_Models exists)
-BASE_DIR = Path(__file__).resolve().parents[1].parent
+# cvd-ai-python folder
+ML_ROOT = Path(__file__).resolve().parents[2]
 
-# Folder containing trained models
-MODEL_DIR = BASE_DIR / "Trained_Models"
+# Folder with src/evaluate_honest.py (the pipeline code and the Framingham score)
+SRC_DIR = ML_ROOT / "src"
 
-# You can define each model path here if you want:
-MODEL_PATHS = {
-    "decision_tree": MODEL_DIR / "decisionTreeModel.pkl",
-    "random_forest": MODEL_DIR / "randomForestModel.pkl",
-    "logistic_regression": MODEL_DIR / "logisticRegressionModel.pkl",
-    "svm": MODEL_DIR / "svmModel.pkl",
-    "knn": MODEL_DIR / "knnModel_Tuned.pkl",
-}
+# The one model the app serves. Made by src/train_final.py.
+RISK_MODEL_PATH = ML_ROOT / "Trained_Models" / "chd_risk_pipeline.pkl"
