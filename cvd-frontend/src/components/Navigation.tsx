@@ -8,8 +8,8 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function Navigation() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  // Accounts and the assistant need the backend. Their links only show when it answers.
-  const backendUp = useBackendStatus() === "up";
+  // Accounts and the assistant need the backend. Each link only shows when its part works.
+  const backend = useBackendStatus();
 
   const handleSignOut = async () => {
     await logout();
@@ -31,12 +31,12 @@ export function Navigation() {
         <NavLink to="/methods" className={linkClass}>
           How it was tested
         </NavLink>
-        {backendUp && (
+        {backend.assistant && (
           <NavLink to="/assistant" className={linkClass}>
             Ask a question
           </NavLink>
         )}
-        {!backendUp ? null : user ? (
+        {!backend.accounts ? null : user ? (
           <>
             <NavLink to="/history" className={linkClass}>
               History

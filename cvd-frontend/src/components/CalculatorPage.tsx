@@ -82,7 +82,7 @@ function toRiskInput(values: FormValues): RiskInput {
 
 export function CalculatorPage() {
   const { user } = useAuth();
-  const backendUp = useBackendStatus() === "up";
+  const backend = useBackendStatus();
   const [values, setValues] = useState<FormValues>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showErrors, setShowErrors] = useState(false);
@@ -254,7 +254,7 @@ export function CalculatorPage() {
           <Link to="/methods" className="link">How it was tested</Link>
           <span className="text-sub"> · the results, the mistakes we fixed, the limits</span>
         </li>
-        {backendUp && (
+        {backend.assistant && (
           <li>
             <Link to="/assistant" className="link">Ask a question</Link>
             <span className="text-sub"> · general heart-health questions, answered by a language model</span>

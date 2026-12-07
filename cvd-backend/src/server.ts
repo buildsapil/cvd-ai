@@ -57,6 +57,11 @@ app.get("/api/health", (_req, res) => {
   res.status(200).json({
     status: "success",
     message: "CVD Prediction API is running",
+    // Which parts can work right now. The frontend hides links to the others.
+    features: {
+      accounts: mongoose.connection.readyState === 1, // database connected
+      assistant: Boolean(process.env.OPENAI_API_KEY),
+    },
     timestamp: new Date().toISOString(),
   });
 });
