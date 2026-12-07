@@ -29,7 +29,7 @@ This README used to report SVM as the best model with ROC-AUC 0.7919 on one 80/2
 ## Project Components
 
 - **ML Core (`cvd-ai-python/`)**: evaluation, training scripts, saved models, and the FastAPI model server. The server has one endpoint, `POST /risk`. It takes the raw measurements and returns the logistic regression risk and the Framingham Risk Score.
-- **Backend (`cvd-backend/`)**: Express + TypeScript API for accounts, saved results, and the assistant (general heart-health questions answered by a language model). The calculator does not need it.
+- **Backend (`cvd-backend/`)**: Express + TypeScript API for accounts, saved results, and the assistant (general heart-health questions answered by a language model, open to everyone, rate limited). The calculator does not need it.
 - **Frontend (`cvd-frontend/`)**: React + Vite. The home page is the calculator. "How it was tested" shows the results of the re-evaluation.
 - **Docs (`docs/`)**: architecture diagrams and supporting project materials.
 

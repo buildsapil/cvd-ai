@@ -1,6 +1,8 @@
 import express, { Router } from "express";
+import rateLimit from "express-rate-limit";
 import {
   authenticateToken,
+  optionalAuth,
   type AuthenticatedRequest,
 } from "../middleware/auth.js";
 import {
@@ -13,10 +15,21 @@ import { CVDReport } from "../models/CVDReport.js";
 
 const router: Router = express.Router();
 
-// POST /api/ai/chat - Streaming chat with dynamic context
+// /chat is open to everyone and every question costs money at OpenAI.
+// So it gets a much tighter limit than the rest of the API, and short questions only.
+const chatLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // questions per IP in that time
+  message: { error: "Too many questions. Please try again in a few minutes." },
+});
+const MAX_QUESTION_LENGTH = 500;
+
+// POST /api/ai/chat - Streaming answer to one general heart-health question.
+// No account needed. A signed-in user's latest saved risk is added as context.
 router.post(
   "/chat",
-  authenticateToken,
+  chatLimiter,
+  optionalAuth,
   async (req: AuthenticatedRequest, res): Promise<void> => {
     try {
       const { message } = req.body;
@@ -27,19 +40,27 @@ router.post(
         });
         return;
       }
+      if (message.length > MAX_QUESTION_LENGTH) {
+        res.status(400).json({
+          error: `Questions can be at most ${MAX_QUESTION_LENGTH} characters long`,
+        });
+        return;
+      }
 
       // Gather dynamic context for personalized responses (only risk percentage)
       let context: HealthContext = {};
 
       try {
-        // Get only the latest CVD risk score
-        const latestReport = await CVDReport.findOne({
-          user: req.user._id,
-          "predictionResult.modelUsed": CURRENT_MODEL_NAME,
-        })
-          .sort({ reportDate: -1 })
-          .select("predictionResult.riskScore")
-          .lean();
+        // Signed-in users only: their latest saved risk from the current model
+        const latestReport = req.user
+          ? await CVDReport.findOne({
+              user: req.user._id,
+              "predictionResult.modelUsed": CURRENT_MODEL_NAME,
+            })
+              .sort({ reportDate: -1 })
+              .select("predictionResult.riskScore")
+              .lean()
+          : null;
 
         if (
           latestReport &&
