@@ -2,10 +2,12 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { useBackendStatus } from "../hooks/useBackendStatus";
 
 export function SignInPage() {
   const navigate = useNavigate();
   const { login, loading, error } = useAuth();
+  const backend = useBackendStatus();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -30,6 +32,12 @@ export function SignInPage() {
         works without one.
       </p>
 
+      {!backend.checking && !backend.accounts && (
+        <p role="alert" className="mt-4 rounded border border-line p-4 text-warn">
+          Accounts are not available right now. The calculator works without one.
+        </p>
+      )}
+
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
           <label htmlFor="email" className="block font-medium">
@@ -48,7 +56,7 @@ export function SignInPage() {
             {error}
           </p>
         )}
-        <button type="submit" className="btn w-full" disabled={loading}>
+        <button type="submit" className="btn w-full" disabled={loading || (!backend.checking && !backend.accounts)}>
           {loading ? "Signing in…" : "Sign in"}
         </button>
       </form>

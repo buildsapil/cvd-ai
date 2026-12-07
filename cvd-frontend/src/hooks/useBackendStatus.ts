@@ -13,8 +13,8 @@ export interface BackendStatus {
 const OFFLINE = { accounts: false, assistant: false };
 
 // One health check per page load, shared by every component that asks.
-// The calculator does not need the backend. Links to the pages that do are
-// only shown for the parts that work, so nobody is sent to a page that cannot.
+// The calculator does not need the backend. The links to the other pages always
+// show. A page whose part is not working says so and turns off its button.
 let check: Promise<{ accounts: boolean; assistant: boolean }> | null = null;
 const askBackend = () => {
   check ??= fetch(`${API_URL}/api/health`)
