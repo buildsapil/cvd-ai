@@ -1,4 +1,4 @@
-import React, { createContext, useReducer, useEffect, ReactNode } from "react";
+import React, { createContext, useReducer, ReactNode } from "react";
 import type { User, UserLoginInput, UserCreateInput } from "../types/auth";
 import { authApi } from "../services/api";
 
@@ -15,8 +15,23 @@ type AuthAction =
   | { type: "AUTH_LOGOUT" }
   | { type: "CLEAR_ERROR" };
 
+// Read the signed-in user from the browser before the first render.
+// Reading it later (in an effect) made protected pages redirect on reload.
+const readStoredUser = (): User | null => {
+  const token = localStorage.getItem("token");
+  const storedUser = localStorage.getItem("user");
+  if (!token || !storedUser) return null;
+  try {
+    return JSON.parse(storedUser);
+  } catch {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    return null;
+  }
+};
+
 const initialState: AuthState = {
-  user: null,
+  user: readStoredUser(),
   loading: false,
   error: null,
 };
@@ -76,22 +91,6 @@ interface AuthProviderProps {
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
-
-  // Check for existing token and user on mount
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    const storedUser = localStorage.getItem("user");
-    if (token && storedUser) {
-      try {
-        const user = JSON.parse(storedUser);
-        dispatch({ type: "AUTH_SUCCESS", payload: user });
-      } catch (error) {
-        console.error("Failed to parse stored user:", error);
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-      }
-    }
-  }, []);
 
   const login = async (credentials: UserLoginInput) => {
     try {
