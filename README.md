@@ -133,7 +133,7 @@ The plots in `cvd-ai-python/VisualizedImages/` come from the old evaluation and 
 
 | Part | Where | Notes |
 |---|---|---|
-| Frontend | Vercel | Needs `VITE_ML_API_URL` and `VITE_API_URL`. |
+| Frontend | Vercel | Needs `VITE_ML_API_URL`. The backend address is in `cvd-frontend/src/lib/config.ts`; `VITE_BACKEND_URL` overrides it. |
 | Model server | Render | Python 3.12. Needs `ALLOWED_ORIGINS` set to the frontend address. |
 | Backend | Any Node host | [`render.yaml`](render.yaml) is a ready blueprint for Render. It asks for `MONGODB_URI` and `OPENAI_API_KEY`. `FRONTEND_URL` must be the frontend address. |
 

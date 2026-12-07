@@ -6,11 +6,9 @@ import type {
   CVDReportCreateInput,
   ApiResponse,
 } from "../types/auth";
+import { BACKEND_URL } from "@/lib/config";
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(
-  /\/$/,
-  ""
-);
+const API_BASE_URL = BACKEND_URL;
 
 export class ApiError extends Error {
   public status: number;
