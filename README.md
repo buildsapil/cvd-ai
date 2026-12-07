@@ -4,17 +4,25 @@ CVD-AI is an end-to-end project for 10-year cardiovascular disease risk predicti
 
 ## Key Results
 
-The following results are from the currently saved models in `cvd-ai-python/Trained_Models` evaluated on the existing processed split (`test_size=0.2`, `random_state=4`):
+Re-evaluated in December 2026. All 4,240 people, 5-fold cross-validation repeated 5 times (25 test folds), mean ± standard deviation. Full report: [`cvd-ai-python/reports/2026-12-reevaluation/REPORT.md`](cvd-ai-python/reports/2026-12-reevaluation/REPORT.md).
 
-| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Decision Tree | 0.8846 | 0.0000 | 0.0000 | 0.0000 | 0.6807 |
-| Random Forest | 0.8063 | 0.2645 | 0.3810 | 0.3122 | 0.6781 |
-| Logistic Regression | 0.6909 | 0.2191 | 0.6548 | 0.3284 | 0.7400 |
-| **SVM** | 0.7761 | 0.3054 | 0.7381 | 0.4321 | **0.7919** |
-| KNN | 0.7033 | 0.1413 | 0.3095 | 0.1940 | 0.5707 |
+| Model | ROC-AUC | PR-AUC | Brier score | Average predicted risk (true rate 0.152) |
+| --- | ---: | ---: | ---: | ---: |
+| **Logistic Regression, no balancing** | **0.725 ± 0.020** | 0.347 ± 0.029 | 0.117 | 0.153 |
+| Framingham Risk Score (published formula, not trained here) | 0.717 ± 0.020 | 0.330 ± 0.029 | 0.119 | 0.124 |
+| Random Forest, no balancing | 0.704 ± 0.018 | 0.321 ± 0.029 | 0.119 | 0.157 |
+| SVM, class weights | 0.694 ± 0.022 | 0.273 ± 0.023 | 0.121 | 0.153 |
+| SVM, SMOTE | 0.660 ± 0.020 | 0.244 ± 0.020 | 0.203 | 0.379 |
+| KNN, no balancing | 0.656 ± 0.022 | 0.269 ± 0.031 | 0.127 | 0.140 |
+| Decision Tree, no balancing | 0.642 ± 0.026 | 0.242 ± 0.025 | 0.143 | 0.152 |
 
-> Current best model by ROC-AUC: **SVM (0.7919)**.
+- The best model is plain logistic regression. It is 0.008 ahead of the Framingham Risk Score, a formula from 2008 that needs no training.
+- SMOTE and class weights did not improve ranking. They made the predicted risks about three times too high.
+- All 16 model and balancing combinations are in [`results.md`](cvd-ai-python/reports/2026-12-reevaluation/results.md).
+
+### Earlier reported results (not valid)
+
+This README used to report SVM as the best model with ROC-AUC 0.7919 on one 80/20 split. That number was wrong. The saved SVM had been trained on a different random split, so 576 of the 728 test rows were rows it had trained on. The old pipeline also removed 601 people as outliers before testing, including a quarter of all cases. The report explains each problem and the fix.
 
 ## Project Components
 
@@ -76,16 +84,19 @@ npm run dev
 - `cvd-ai-python/src/data_preprocess.py`: clean raw data and create processed datasets.
 - `cvd-ai-python/src/train.py`: train and persist model artifacts.
 - `cvd-ai-python/src/evaluate.py`: evaluate saved models and generate plots/metrics.
+- `cvd-ai-python/src/evaluate_honest.py`: the December 2026 re-evaluation (cross-validation, calibration, Framingham baseline). Use this one for results.
 - `cvd-ai-python/src/inference.py`: local model inference utility.
 
 Example:
 
 ```bash
 cd cvd-ai-python
-python3 src/evaluate.py
+python3 src/evaluate_honest.py
 ```
 
 ## Visual Outputs
+
+The plots below come from the old evaluation (`src/evaluate.py`) and show the earlier, invalid numbers. Current plots are in `cvd-ai-python/reports/2026-12-reevaluation/`.
 
 Evaluation artifacts are generated in `cvd-ai-python/VisualizedImages/`:
 
