@@ -8,7 +8,7 @@ CVD-AI estimates the chance that a person develops coronary heart disease within
 
 It is a research project. It is not a medical device and does not give medical advice.
 
-<img src="docs/screenshots/calculator-result.jpg" alt="The calculator with a result: about 29 in 100, shown as a grid of 100 figures, next to the Framingham Risk Score and the dataset average" width="760">
+<img src="docs/screenshots/calculator-result.jpg" alt="The calculator with a result of about 31 in 100, shown as a grid of 100 figures, with the form progress on the left and the AI assistant panel below the result" width="760">
 
 ## What the site does
 
@@ -44,7 +44,7 @@ ROC-AUC measures how well a model ranks people by risk. 0.5 is a coin flip, 1.0 
 
 All 16 model and balancing combinations are in [results.md](cvd-ai-python/reports/2026-12-reevaluation/results.md). Section 4.5 of the report shows how much single-split testing and removing extreme values can change these numbers.
 
-<img src="docs/screenshots/how-it-was-tested.jpg" alt="The Methods page" width="420"> <img src="docs/screenshots/calculator-result-phone.jpg" alt="The calculator on a phone" width="210">
+<img src="docs/screenshots/results.jpg" alt="The Results page: ROC-AUC of every model, mean and one standard deviation over 25 test folds, with each fold as a faint dot. Logistic regression without balancing is highlighted." width="760">
 
 ## Evaluation design
 
