@@ -89,7 +89,7 @@ export function RiskResult({ result, saveState, onAsk }: RiskResultProps) {
 
       <p className="mt-4 text-sm">
         <Link to="/methods" className="link">
-          How the model was tested, and its limits
+          Methods and limits
         </Link>
       </p>
 
