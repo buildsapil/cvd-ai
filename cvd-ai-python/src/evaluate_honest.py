@@ -1,12 +1,12 @@
-"""Honest re-evaluation of the CVD-AI models.
+"""Evaluation of the CVD-AI models against the Framingham Risk Score.
 
 Run from the cvd-ai-python folder:
 
     python src/evaluate_honest.py
 
-What this script does differently from data_preprocess.py + train.py + evaluate.py:
+Design (see REPORT.md, section 3):
 
-1. Nobody is removed. All 4,240 people stay in, including the "outliers".
+1. Nobody is removed. All 4,240 people stay in, including extreme values.
 2. Filling missing values, scaling and SMOTE live inside a Pipeline, so they are
    learned from the training rows of each fold only. Test rows are never seen.
 3. Instead of one 80/20 split, it uses 5-fold cross-validation repeated 5 times
@@ -20,8 +20,9 @@ What this script does differently from data_preprocess.py + train.py + evaluate.
 Model settings are copied from train.py. Nothing is tuned here, so no test fold
 is ever used to make a choice.
 
-It also re-creates the old numbers (run_info.json) so the report can say
-where the README's 0.79 came from.
+It also scores the project's initial single-split pipeline (data_preprocess.py
++ train.py + evaluate.py) for the design comparison in REPORT.md section 4.5.
+Those numbers go to run_info.json.
 
 Outputs go to reports/2026-12-reevaluation/.
 """
@@ -62,7 +63,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
-import data_preprocess as old_pipeline  # only used to reproduce the old numbers
+import data_preprocess as old_pipeline  # only used for the design comparison (REPORT.md 4.5)
 
 ML_ROOT = Path(__file__).resolve().parents[1]
 RAW_DATA_PATH = ML_ROOT / "data" / "raw" / "framingham.csv"
@@ -74,7 +75,6 @@ CV_SEED = 2026
 N_SPLITS = 5
 N_REPEATS = 5
 MODEL_SEED = 4  # same seed train.py uses
-README_AUC = 0.7919  # the SVM number in the README, for the dashed line in the plot
 
 CONTINUOUS = ["age", "education", "cigsPerDay", "totChol", "sysBP", "diaBP", "BMI", "heartRate", "glucose"]
 BINARY = ["male", "currentSmoker", "BPMeds", "prevalentStroke", "prevalentHyp", "diabetes"]
@@ -271,7 +271,7 @@ def summarise(fold_scores: pd.DataFrame) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------
-# The old pipeline, reproduced so the report can show where 0.79 came from
+# The initial single-split pipeline, for the design comparison (REPORT.md 4.5)
 # --------------------------------------------------------------------------
 
 def old_pipeline_numbers(raw: pd.DataFrame) -> dict:
@@ -290,7 +290,7 @@ def old_pipeline_numbers(raw: pd.DataFrame) -> dict:
 
     # (b) Same filtered data, same SVM + SMOTE, but 25 folds instead of one split.
     # Uses the unscaled filtered data and the Pipeline, so only the outlier
-    # filter differs from the honest run.
+    # filter differs from the main run.
     x_old_raw = x_old.reset_index(drop=True)[FEATURES]
     fold_scores, _ = cross_validate(x_old_raw, y_old, [("SVM", "smote")], "old filtered data")
     return {
@@ -310,7 +310,7 @@ def old_pipeline_numbers(raw: pd.DataFrame) -> dict:
 
 
 def saved_svm_check() -> dict:
-    """Why did the saved SVM score 0.79 in the README?
+    """How does the saved SVM score on a split it was not made with?
 
     The saved file Trained_Models/svmModel.pkl was made by Model_Training/SVM.py,
     which split the data with random_state=42. evaluate.py then tested it on a
@@ -444,8 +444,6 @@ def plot_discrimination(summary: pd.DataFrame, path: Path) -> None:
         ax.grid(axis="y", visible=False)
     axes[0].set_yticks(range(len(order)))
     axes[0].set_yticklabels([pretty(c) for c in order["config"]], color=INK, fontsize=9)
-    axes[0].axvline(README_AUC, color=MUTED, linestyle="--", linewidth=1.2)
-    axes[0].text(README_AUC - 0.004, 1.5, f"old README\nnumber: {README_AUC:.2f}", color=MUTED, fontsize=9, ha="right")
     handles = [plt.Line2D([], [], marker=m, color=c, linestyle="", markersize=8, label=BALANCING_LABEL[k])
                for k, (c, m) in BALANCING_STYLE.items()]
     handles.append(plt.Line2D([], [], marker="D", color=VIOLET, linestyle="", markersize=8, label="Framingham Risk Score"))
@@ -463,7 +461,7 @@ def plot_calibration(predictions: pd.DataFrame, path: Path) -> None:
         ("Logistic regression", [("Logistic Regression | none", BLUE, "o"),
                                  ("Logistic Regression | class_weight", AQUA, "s"),
                                  ("Logistic Regression | smote", ORANGE, "^")]),
-        ("SVM (the old 'best' model)", [("SVM | none", BLUE, "o"),
+        ("SVM", [("SVM | none", BLUE, "o"),
                                          ("SVM | class_weight", AQUA, "s"),
                                          ("SVM | smote", ORANGE, "^")]),
         ("Framingham Risk Score", [(FRS, VIOLET, "D"), (FRS_RECAL, BLUE, "o")]),

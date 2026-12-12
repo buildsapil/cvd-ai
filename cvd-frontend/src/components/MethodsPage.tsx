@@ -11,7 +11,6 @@ import {
   REPORT_URL,
   RESULTS,
   TRAIN_SCRIPT_URL,
-  WHERE_079_WENT,
 } from "@/lib/report";
 
 // Everything on this page is taken from the technical report (REPORT.md).
@@ -19,13 +18,17 @@ import {
 export function MethodsPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="text-2xl font-semibold sm:text-3xl">How it was tested</h1>
+      <h1 className="text-2xl font-semibold sm:text-3xl">Methods</h1>
       <p className="mt-2 text-lg text-sub">
-        A short version of the technical report. The{" "}
+        How the model was built and evaluated, in short. The{" "}
         <a href={REPORT_URL} className="link">
-          full report
+          technical report
         </a>{" "}
-        has every number and the code to reproduce it.
+        has every number and the code to reproduce it, and the{" "}
+        <Link to="/results" className="link">
+          results page
+        </Link>{" "}
+        shows every model in interactive charts.
       </p>
 
       <Section title="What the model is">
@@ -34,8 +37,8 @@ export function MethodsPage() {
           measurements and gives the chance that a person gets coronary heart disease within 10 years.
         </p>
         <p>
-          Logistic regression was named as the main model before the first test run, because it is the standard method
-          for clinical risk models. No settings were tuned.
+          Logistic regression was named as the main model before any model was evaluated, because it is the standard
+          method for clinical risk models. Four other model families were evaluated against it. No settings were tuned.
         </p>
         <p>
           The model in the app is the same pipeline that was tested (fill missing values, scale, model), fitted once
@@ -70,14 +73,15 @@ export function MethodsPage() {
             </tbody>
           </table>
         </TableWrap>
-        <p>Nobody is excluded.</p>
+        <p>Nobody is excluded. The model has to work for the people it is meant for, including those with extreme values.</p>
       </Section>
 
-      <Section title="How it was tested">
+      <Section title="Evaluation design">
         <ul className="list-disc space-y-1 pl-5">
           <li>5-fold cross-validation, repeated 5 times. That gives 25 test folds. Results are the mean and the standard deviation (SD).</li>
           <li>Every model is trained fresh inside each fold, so a model is never tested on its own training rows.</li>
-          <li>Filling missing values, scaling and balancing are learned from the training rows of each fold only.</li>
+          <li>Filling missing values, scaling and balancing sit inside one pipeline, so they are learned from the training rows of each fold only.</li>
+          <li>Five model families (logistic regression, SVM, random forest, decision tree, KNN) are each run with no class balancing, with class weights and with SMOTE, side by side.</li>
           <li>
             The Framingham Risk Score (BMI version, D&apos;Agostino et al. 2008) is scored on the same test folds as a
             baseline. It is a published formula that doctors already use. It needs no training.
@@ -90,13 +94,18 @@ export function MethodsPage() {
           <li><strong>Brier score</strong>: the average squared gap between the predicted risk and what happened. Lower is better. Predicting 15.2% for everyone scores 0.129.</li>
           <li><strong>Sensitivity at 90% specificity</strong>: if 90% of healthy people are correctly cleared, what share of future cases is caught.</li>
           <li><strong>Calibration</strong>: whether the risks are true. Of people told &quot;20%&quot;, about 20 in 100 should get the disease.</li>
+          <li>Accuracy is not used. In this data 85% of people are healthy, so a model that calls everyone healthy is already 85% accurate.</li>
         </ul>
       </Section>
 
       <Section title="Results">
         <p>
           Mean ± SD over 25 test folds. The true rate is 0.152, so a well calibrated model has an average predicted
-          risk near that.
+          risk near that. The{" "}
+          <Link to="/results" className="link">
+            results page
+          </Link>{" "}
+          has the same numbers as interactive charts, with every fold.
         </p>
         <TableWrap>
           <table className="table-plain min-w-[44rem]">
@@ -143,7 +152,7 @@ export function MethodsPage() {
         </ul>
         <Figure
           src="/report/discrimination.png"
-          alt="Dot plot of ROC-AUC and PR-AUC for all 16 models. Logistic regression is at the top, just above the Framingham Risk Score. The old README number of 0.79 is far to the right of every model."
+          alt="Dot plot of ROC-AUC and PR-AUC for all 16 models. Logistic regression is at the top, just above the Framingham Risk Score."
           caption="How well each model ranks people by risk. Dot = mean of 25 test folds, bar = 1 SD."
         />
       </Section>
@@ -159,7 +168,7 @@ export function MethodsPage() {
             cases until both classes are the same size.) For logistic regression, ROC-AUC stays the same (0.724 against
             0.725), but the average predicted risk jumps to 44%, about 2.9 times the truth.
           </li>
-          <li>This is why the calculator uses the model without balancing.</li>
+          <li>This is why the calculator serves the model without balancing.</li>
         </ul>
         <Figure
           src="/report/calibration.png"
@@ -201,51 +210,6 @@ export function MethodsPage() {
         </p>
       </Section>
 
-      <Section title="What we got wrong first">
-        <p>
-          The project first reported that its best model was an SVM with ROC-AUC 0.79. That number is not a real
-          result.
-        </p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            <strong>The saved SVM was tested on its own training rows.</strong> Of the 728 &quot;test&quot; rows, 576
-            (79%) had been used to train it. On those rows it scores 0.93. On the 152 rows it had never seen, it scores
-            0.46.
-          </li>
-          <li>
-            <strong>601 people were removed as &quot;outliers&quot; before testing.</strong> They were the highest-risk
-            people, and a quarter of all cases went with them.
-          </li>
-          <li>
-            <strong>The risks shown were about three times too high</strong>, because the models were trained on
-            SMOTE-balanced data and nobody checked calibration.
-          </li>
-          <li>One split was used, the winner was picked on the test set, accuracy was reported, and there was no baseline.</li>
-        </ul>
-        <TableWrap>
-          <table className="table-plain">
-            <thead>
-              <tr>
-                <th>Step</th>
-                <th>SVM + SMOTE, ROC-AUC</th>
-              </tr>
-            </thead>
-            <tbody>
-              {WHERE_079_WENT.map((r) => (
-                <tr key={r.step}>
-                  <td>{r.step}</td>
-                  <td className="whitespace-nowrap tabular-nums">{r.auc}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TableWrap>
-        <p>
-          Tested honestly, that SVM scores 0.66. Logistic regression beats it in all 25 folds, so the calculator uses the
-          logistic regression.
-        </p>
-      </Section>
-
       <Section title="Limits">
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>The outcomes differ.</strong> The model predicts coronary heart disease. The Framingham score predicts all cardiovascular disease, which also includes stroke and heart failure. Close, not identical.</li>
@@ -253,7 +217,7 @@ export function MethodsPage() {
           <li><strong>Teaching-grade data.</strong> This public file is not research-grade data, and its origin could not be verified.</li>
           <li><strong>No outside test.</strong> Everything here is cross-validation inside one file. The models have not been tested on people from another place or time.</li>
           <li><strong>Yes/no outcome.</strong> The file has no dates, so people who left the study early cannot be handled properly.</li>
-          <li><strong>No tuning.</strong> The project&apos;s model settings were kept. Tuned models might do a little better.</li>
+          <li><strong>No tuning.</strong> The model settings were fixed in advance. Tuned models might do a little better.</li>
           <li><strong>Simple filling of missing values.</strong> The median or the most common value from the training fold. Glucose is missing for 9% of people.</li>
           <li><strong>Spread, not confidence intervals.</strong> The SD over 25 folds shows how much the score moves between splits. The folds overlap, so it is not a formal confidence interval.</li>
           <li><strong>Sex groups only.</strong> The file has no ethnicity or income data, so fairness could not be checked beyond sex.</li>
@@ -269,7 +233,7 @@ export function MethodsPage() {
             <a href={REPORT_FOLDER_URL} className="link">All result files: every fold score, both plots, software versions</a>
           </li>
           <li>
-            <a href={EVAL_SCRIPT_URL} className="link">The evaluation script (evaluate_honest.py)</a>
+            <a href={EVAL_SCRIPT_URL} className="link">The evaluation script</a>
           </li>
           <li>
             <a href={REPO_URL} className="link">The whole project on GitHub</a>

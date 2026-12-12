@@ -194,10 +194,11 @@ function ReportCard({ report, onDelete }: { report: CVDReport; onDelete: () => v
         </div>
       ) : (
         <p className="mt-2 text-warn">
-          Made with an earlier model ({report.predictionResult.modelUsed}) that showed risks that were too high. Its
-          number ({risk.toFixed(1)}%) should not be trusted.{" "}
+          Made with a model that is no longer served ({report.predictionResult.modelUsed}). It was trained on
+          class-balanced data, which makes risks too high, so its number ({risk.toFixed(1)}%) is not comparable with
+          current results.{" "}
           <Link to="/methods" className="link">
-            Why
+            Why balancing matters
           </Link>
         </p>
       )}
