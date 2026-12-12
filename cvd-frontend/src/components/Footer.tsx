@@ -6,11 +6,14 @@ export function Footer() {
     <footer className="mt-16 border-t border-line">
       <div className="mx-auto max-w-5xl px-4 py-6 text-sm text-sub">
         <p>
-          CVD-AI is a student research project. It is not a medical device and does not give medical advice.
+          CVD-AI is a research project. It is not a medical device and does not give medical advice.
         </p>
         <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+          <Link to="/results" className="link">
+            Model results
+          </Link>
           <Link to="/methods" className="link">
-            How it was tested
+            Methods
           </Link>
           <a href={REPORT_URL} className="link">
             Technical report
