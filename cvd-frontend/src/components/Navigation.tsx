@@ -29,7 +29,7 @@ export function Navigation() {
           Results
         </NavLink>
         <NavLink to="/methods" className={linkClass}>
-          How it was tested
+          Methods
         </NavLink>
         <NavLink to="/assistant" className={linkClass}>
           Ask a question

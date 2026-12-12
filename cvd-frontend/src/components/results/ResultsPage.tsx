@@ -70,7 +70,7 @@ export function ResultsPage() {
       <aside className="mt-12 rounded border border-line bg-wash p-4 text-sm text-ink">
         <p>
           The <a href={REPORT_URL} className="link">technical report</a> explains each measure and discusses the
-          results. The page <Link to="/methods" className="link">How it was tested</Link> gives a short summary. All
+          results. The <Link to="/methods" className="link">Methods</Link> page gives a short summary. All
           numbers come from{" "}
           <a href={EVAL_SCRIPT_URL} className="link">
             the evaluation script
