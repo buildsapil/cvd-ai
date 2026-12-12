@@ -15,6 +15,22 @@
     outline: 2px solid #1f4f8f;
     outline-offset: 2px;
   }
+
+  /* Leaves room above a field when the page scrolls to it. */
+  html {
+    scroll-padding-top: 5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @layer components {
@@ -22,16 +38,24 @@
     @apply text-accent underline underline-offset-2 hover:text-accent-dark;
   }
   .field-input {
-    @apply block h-10 w-full rounded border border-line bg-white px-3 text-base text-ink placeholder:text-sub/60;
+    @apply block h-10 w-full rounded border border-line bg-white px-3 text-base text-ink transition-colors duration-150 placeholder:text-sub/60 hover:border-sub/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:cursor-not-allowed;
   }
   .field-input[aria-invalid="true"] {
-    @apply border-bad;
+    @apply border-bad focus:ring-bad/20;
   }
   .btn {
-    @apply inline-flex h-10 items-center justify-center rounded bg-accent px-5 text-base font-medium text-white hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex h-10 items-center justify-center rounded bg-accent px-5 text-base font-medium text-white transition-colors duration-150 hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-quiet {
-    @apply inline-flex h-10 items-center justify-center rounded border border-line bg-white px-4 text-base text-ink hover:bg-wash disabled:opacity-60;
+    @apply inline-flex h-10 items-center justify-center rounded border border-line bg-white px-4 text-base text-ink transition-colors duration-150 hover:border-sub/60 hover:bg-wash disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  /* A ready-made question in the assistant. */
+  .chip {
+    @apply rounded-full border border-accent/30 bg-white px-3 py-1.5 text-left text-sm text-accent transition-colors duration-150 hover:border-accent hover:bg-accent-wash disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  /* One of the three dots shown while an answer is being written. */
+  .typing-dot {
+    @apply h-1.5 w-1.5 animate-typing rounded-full bg-sub;
   }
   .table-plain {
     @apply w-full border-collapse text-left text-sm;
