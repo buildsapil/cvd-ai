@@ -22,6 +22,7 @@ export function AssistantPage() {
             If you are signed in, it is told your latest saved result from the calculator. It sees nothing else about
             you. If you are not signed in, it knows nothing about you.
           </li>
+          <li>Each question is answered on its own. It does not remember earlier questions.</li>
           <li>For anything about your own health, talk to a doctor. In an emergency, call your local emergency number.</li>
         </ul>
       </div>

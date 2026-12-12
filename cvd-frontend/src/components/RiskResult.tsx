@@ -3,7 +3,6 @@ import type { RiskOutput } from "@/services/api";
 import { INPUT_LABEL } from "@/lib/fields";
 import { MAIN_MODEL } from "@/lib/report";
 import type { SaveState } from "./CalculatorPage";
-import { AskBox } from "./AskBox";
 
 const percent = (risk: number) => `${(risk * 100).toFixed(1)}%`;
 
@@ -15,14 +14,21 @@ function inHundred(risk: number): { count: number; text: string } {
   return { count, text: `About ${count} in 100` };
 }
 
-export function RiskResult({ result, saveState }: { result: RiskOutput; saveState: SaveState }) {
+interface RiskResultProps {
+  result: RiskOutput;
+  saveState: SaveState;
+  // Moves to the assistant panel, which already knows this result.
+  onAsk: () => void;
+}
+
+export function RiskResult({ result, saveState, onAsk }: RiskResultProps) {
   const headline = inHundred(result.model_risk);
   const filledIn = Object.entries(result.filled_in).filter(([name]) => INPUT_LABEL[name]?.unit);
   const educationBlank = "education" in result.filled_in;
 
   return (
-    <section aria-labelledby="result-title" className="rounded border border-line p-5">
-      <h2 id="result-title" className="text-sm font-semibold uppercase tracking-wide text-sub">
+    <section aria-labelledby="result-title" className="animate-appear rounded border border-line p-5">
+      <h2 id="result-title" tabIndex={-1} className="text-sm font-semibold uppercase tracking-wide text-sub">
         Estimated 10-year risk
       </h2>
       <p className="mt-2 text-3xl font-semibold leading-tight">{headline.text}</p>
@@ -31,6 +37,10 @@ export function RiskResult({ result, saveState }: { result: RiskOutput; saveStat
       </p>
 
       <IconGrid filled={headline.count} />
+
+      <button type="button" onClick={onAsk} className="chip mt-4">
+        Ask the AI assistant about this result
+      </button>
 
       <h3 className="mt-6 font-semibold">For comparison</h3>
       <div className="mt-2 space-y-3">
@@ -82,23 +92,6 @@ export function RiskResult({ result, saveState }: { result: RiskOutput; saveStat
           How the model was tested, and its limits
         </Link>
       </p>
-
-      <div className="mt-5 border-t border-line pt-4">
-        <h3 className="font-semibold">Ask about this result</h3>
-        <p className="mb-3 mt-1 text-sm text-sub">
-          Answered by a language model (OpenAI gpt-4o-mini), not a doctor. General information only. It can be wrong.
-          It is told the two risk numbers above and nothing else about you.
-        </p>
-        <AskBox
-          key={`${result.model_risk}-${result.framingham_risk}`}
-          context={{
-            riskPercentage: Number((result.model_risk * 100).toFixed(1)),
-            framinghamPercentage: Number((result.framingham_risk * 100).toFixed(1)),
-          }}
-          starters={["Explain this result in plain words", "Why do the two numbers differ?"]}
-          placeholder="For example: what is coronary heart disease?"
-        />
-      </div>
 
       <p className="mt-4 border-t border-line pt-3 text-sm text-sub">
         {saveState === "saving" && "Saving to your history…"}
@@ -158,7 +151,7 @@ function Bar({ label, note, risk, strong = false }: { label: string; note: strin
       </div>
       <div className="mt-1 h-2 rounded-sm bg-wash">
         <div
-          className={`h-2 rounded-sm ${strong ? "bg-accent" : "bg-sub/50"}`}
+          className={`h-2 origin-left animate-grow rounded-sm ${strong ? "bg-accent" : "bg-sub/50"}`}
           style={{ width: `${Math.max(risk * 100, 0.5)}%` }}
         />
       </div>
