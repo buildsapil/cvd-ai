@@ -354,7 +354,10 @@ export function CalculatorPage() {
       <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
         <li>
           <Link to="/methods" className="link">Methods</Link>
-          <span className="text-sub"> · how the model was tested, the results and the limits</span>
+          <span className="text-sub"> · how the model was evaluated and its limits</span>
+        </li>
+        <li>
+          <Link to="/results" className="link">See all model results</Link>
         </li>
         <li>
           <button type="button" onClick={goToAssistant} className="link">
