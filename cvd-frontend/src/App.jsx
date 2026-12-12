@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { CalculatorPage } from "./components/CalculatorPage";
@@ -9,6 +10,9 @@ import { SignUpPage } from "./components/SignUpPage";
 import { Navigation } from "./components/Navigation";
 import { Footer } from "./components/Footer";
 import { useAuth } from "./hooks/useAuth";
+
+// The results page carries every fold score, so it loads only when opened.
+const ResultsPage = lazy(() => import("./components/results/ResultsPage").then((m) => ({ default: m.ResultsPage })));
 
 // The only page that needs an account: saved history.
 function ProtectedRoute({ children }) {
@@ -32,6 +36,7 @@ function App() {
             <Routes>
               {/* The calculator is the home page and needs no account. */}
               <Route path="/" element={<CalculatorPage />} />
+              <Route path="/results" element={<Suspense fallback={null}><ResultsPage /></Suspense>} />
               <Route path="/methods" element={<MethodsPage />} />
               <Route path="/assistant" element={<AssistantPage />} />
               <Route path="/login" element={<SignedOutRoute><SignInPage /></SignedOutRoute>} />
